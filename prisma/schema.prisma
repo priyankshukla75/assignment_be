@@ -66,22 +66,22 @@ enum BillingCheckoutStatus {
 }
 
 model User {
-  id                 String               @id @default(cuid())
-  email              String               @unique
-  passwordHash       String
-  role               AccountRole          @default(USER)
-  disabled           Boolean              @default(false)
-  plan               PlanTier             @default(FREE)
-  subscriptionStatus SubscriptionStatus   @default(ACTIVE)
-  subscriptionEndsAt DateTime?
-  createdAt          DateTime             @default(now())
-  updatedAt          DateTime             @updatedAt
-  sessions           Session[]
-  projects           Project[]
-  lighthouseAnalyses LighthouseAnalysis[]
+  id                  String               @id @default(cuid())
+  email               String               @unique
+  passwordHash        String
+  role                AccountRole          @default(USER)
+  disabled            Boolean              @default(false)
+  plan                PlanTier             @default(FREE)
+  subscriptionStatus  SubscriptionStatus   @default(ACTIVE)
+  subscriptionEndsAt  DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  sessions            Session[]
+  projects            Project[]
+  lighthouseAnalyses  LighthouseAnalysis[]
   passwordResetTokens PasswordResetToken[]
-  billingCheckouts   BillingCheckout[]
-  billingEvents      BillingEvent[]
+  billingCheckouts    BillingCheckout[]
+  billingEvents       BillingEvent[]
 }
 
 model PasswordResetToken {
@@ -97,14 +97,14 @@ model PasswordResetToken {
 }
 
 model BillingCheckout {
-  id        String               @id @default(cuid())
+  id        String                @id @default(cuid())
   userId    String
   plan      PlanTier
   status    BillingCheckoutStatus @default(PENDING)
   expiresAt DateTime
-  createdAt DateTime             @default(now())
+  createdAt DateTime              @default(now())
   paidAt    DateTime?
-  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, status, createdAt])
 }
@@ -158,17 +158,17 @@ model Session {
 }
 
 model Project {
-  id                    String   @id @default(cuid())
-  userId                String
-  name                  String
-  domain                String
-  scheduleEnabled       Boolean  @default(true)
-  auditIntervalMinutes  Int      @default(1440)
-  nextScheduledAt       DateTime?
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
-  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  audits                Audit[]
+  id                   String    @id @default(cuid())
+  userId               String
+  name                 String
+  domain               String
+  scheduleEnabled      Boolean   @default(true)
+  auditIntervalMinutes Int       @default(1440)
+  nextScheduledAt      DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  audits               Audit[]
 
   @@unique([userId, domain])
   @@index([userId, updatedAt])
@@ -201,17 +201,22 @@ model Audit {
 }
 
 model CrawledPage {
-  id          String       @id @default(cuid())
-  auditId     String
-  url         String
-  statusCode  Int?
-  title       String?
-  description String?
-  canonical   String?
-  h1Count     Int          @default(0)
-  createdAt   DateTime     @default(now())
-  audit       Audit        @relation(fields: [auditId], references: [id], onDelete: Cascade)
-  issues      AuditIssue[]
+  id                 String       @id @default(cuid())
+  auditId            String
+  url                String
+  statusCode         Int?
+  title              String?
+  description        String?
+  canonical          String?
+  h1Count            Int          @default(0)
+  h2Count            Int          @default(0)
+  internalLinkCount  Int          @default(0)
+  responseTimeMs     Int?
+  htmlBytes          Int?
+  hasStructuredData  Boolean      @default(false)
+  createdAt          DateTime     @default(now())
+  audit              Audit        @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  issues             AuditIssue[]
 
   @@unique([auditId, url])
   @@index([auditId])

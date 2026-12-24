@@ -1,13 +1,12 @@
 import { AuditStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../database/prisma.service.js';
-import { PerformanceAnalysisService } from './performance-analysis.service.js';
-import { SafeWebsiteFetcher } from './safe-website-fetcher.js';
+import { PlanService } from '../billing/plan.service.js';
+import { AuditQueueService } from './audit-queue.service.js';
 export declare class AuditsService {
     private readonly prisma;
-    private readonly fetcher;
-    private readonly performanceAnalysis;
-    private readonly logger;
-    constructor(prisma: PrismaService, fetcher: SafeWebsiteFetcher, performanceAnalysis: PerformanceAnalysisService);
+    private readonly queue;
+    private readonly plans;
+    constructor(prisma: PrismaService, queue: AuditQueueService, plans: PlanService);
     start(userId: string, projectId: string): Promise<{
         error: string | null;
         id: string;
@@ -18,6 +17,10 @@ export declare class AuditsService {
         overallScore: number | null;
         scoreBreakdown: import("@prisma/client/runtime/client").JsonValue | null;
         performanceAnalysis: import("@prisma/client/runtime/client").JsonValue | null;
+        attempts: number;
+        priority: number;
+        availableAt: Date;
+        idempotencyKey: string | null;
         startedAt: Date | null;
     }>;
     listForProject(userId: string, projectId: string): Promise<({
@@ -35,6 +38,10 @@ export declare class AuditsService {
         overallScore: number | null;
         scoreBreakdown: import("@prisma/client/runtime/client").JsonValue | null;
         performanceAnalysis: import("@prisma/client/runtime/client").JsonValue | null;
+        attempts: number;
+        priority: number;
+        availableAt: Date;
+        idempotencyKey: string | null;
         startedAt: Date | null;
     })[]>;
     get(userId: string, auditId: string): Promise<{
@@ -53,6 +60,11 @@ export declare class AuditsService {
             description: string | null;
             canonical: string | null;
             h1Count: number;
+            h2Count: number;
+            internalLinkCount: number;
+            responseTimeMs: number | null;
+            htmlBytes: number | null;
+            hasStructuredData: boolean;
         }[];
         issues: {
             id: string;
@@ -82,6 +94,10 @@ export declare class AuditsService {
         overallScore: number | null;
         scoreBreakdown: import("@prisma/client/runtime/client").JsonValue | null;
         performanceAnalysis: import("@prisma/client/runtime/client").JsonValue | null;
+        attempts: number;
+        priority: number;
+        availableAt: Date;
+        idempotencyKey: string | null;
         startedAt: Date | null;
     }>;
     updateIssueStatus(userId: string, auditId: string, issueId: string, status: 'OPEN' | 'IN_PROGRESS' | 'FIXED' | 'IGNORED'): Promise<{
@@ -102,5 +118,4 @@ export declare class AuditsService {
         affectedUrl: string;
         source: string;
     }>;
-    private run;
 }

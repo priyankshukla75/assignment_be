@@ -28,4 +28,23 @@ export const LighthouseDevice = {
     MOBILE: 'MOBILE',
     DESKTOP: 'DESKTOP'
 };
+export const AccountRole = {
+    USER: 'USER',
+    ADMIN: 'ADMIN'
+};
+export const PlanTier = {
+    FREE: 'FREE',
+    PRO: 'PRO',
+    BUSINESS: 'BUSINESS'
+};
+export const SubscriptionStatus = {
+    ACTIVE: 'ACTIVE',
+    CANCELLED: 'CANCELLED',
+    PAST_DUE: 'PAST_DUE'
+};
+export const BillingCheckoutStatus = {
+    PENDING: 'PENDING',
+    PAID: 'PAID',
+    EXPIRED: 'EXPIRED'
+};
 //# sourceMappingURL=enums.js.map

@@ -33,6 +33,15 @@ export interface PrismaClient<in LogOpts extends Prisma.LogLevel = never, in out
     get user(): Prisma.UserDelegate<ExtArgs, {
         omit: OmitOpts;
     }>;
+    get passwordResetToken(): Prisma.PasswordResetTokenDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get billingCheckout(): Prisma.BillingCheckoutDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    get billingEvent(): Prisma.BillingEventDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
     get lighthouseAnalysis(): Prisma.LighthouseAnalysisDelegate<ExtArgs, {
         omit: OmitOpts;
     }>;

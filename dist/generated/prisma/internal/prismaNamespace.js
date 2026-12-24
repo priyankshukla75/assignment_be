@@ -25,6 +25,9 @@ export const JsonNull = runtime.JsonNull;
 export const AnyNull = runtime.AnyNull;
 export const ModelName = {
     User: 'User',
+    PasswordResetToken: 'PasswordResetToken',
+    BillingCheckout: 'BillingCheckout',
+    BillingEvent: 'BillingEvent',
     LighthouseAnalysis: 'LighthouseAnalysis',
     Session: 'Session',
     Project: 'Project',
@@ -44,8 +47,38 @@ export const UserScalarFieldEnum = {
     id: 'id',
     email: 'email',
     passwordHash: 'passwordHash',
+    role: 'role',
+    disabled: 'disabled',
+    plan: 'plan',
+    subscriptionStatus: 'subscriptionStatus',
+    subscriptionEndsAt: 'subscriptionEndsAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
+};
+export const PasswordResetTokenScalarFieldEnum = {
+    id: 'id',
+    userId: 'userId',
+    tokenHash: 'tokenHash',
+    expiresAt: 'expiresAt',
+    usedAt: 'usedAt',
+    createdAt: 'createdAt'
+};
+export const BillingCheckoutScalarFieldEnum = {
+    id: 'id',
+    userId: 'userId',
+    plan: 'plan',
+    status: 'status',
+    expiresAt: 'expiresAt',
+    createdAt: 'createdAt',
+    paidAt: 'paidAt'
+};
+export const BillingEventScalarFieldEnum = {
+    id: 'id',
+    userId: 'userId',
+    providerEventId: 'providerEventId',
+    eventType: 'eventType',
+    payload: 'payload',
+    createdAt: 'createdAt'
 };
 export const LighthouseAnalysisScalarFieldEnum = {
     id: 'id',
@@ -69,6 +102,7 @@ export const LighthouseAnalysisScalarFieldEnum = {
 export const SessionScalarFieldEnum = {
     id: 'id',
     userId: 'userId',
+    refreshTokenHash: 'refreshTokenHash',
     expiresAt: 'expiresAt',
     createdAt: 'createdAt'
 };
@@ -77,6 +111,9 @@ export const ProjectScalarFieldEnum = {
     userId: 'userId',
     name: 'name',
     domain: 'domain',
+    scheduleEnabled: 'scheduleEnabled',
+    auditIntervalMinutes: 'auditIntervalMinutes',
+    nextScheduledAt: 'nextScheduledAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
 };
@@ -88,6 +125,10 @@ export const AuditScalarFieldEnum = {
     scoreBreakdown: 'scoreBreakdown',
     performanceAnalysis: 'performanceAnalysis',
     error: 'error',
+    attempts: 'attempts',
+    priority: 'priority',
+    availableAt: 'availableAt',
+    idempotencyKey: 'idempotencyKey',
     startedAt: 'startedAt',
     completedAt: 'completedAt',
     createdAt: 'createdAt'
@@ -101,6 +142,11 @@ export const CrawledPageScalarFieldEnum = {
     description: 'description',
     canonical: 'canonical',
     h1Count: 'h1Count',
+    h2Count: 'h2Count',
+    internalLinkCount: 'internalLinkCount',
+    responseTimeMs: 'responseTimeMs',
+    htmlBytes: 'htmlBytes',
+    hasStructuredData: 'hasStructuredData',
     createdAt: 'createdAt'
 };
 export const AuditIssueScalarFieldEnum = {
@@ -140,6 +186,9 @@ export const SortOrder = {
     asc: 'asc',
     desc: 'desc'
 };
+export const JsonNullValueInput = {
+    JsonNull: JsonNull
+};
 export const NullableJsonNullValueInput = {
     DbNull: DbNull,
     JsonNull: JsonNull
@@ -148,14 +197,14 @@ export const QueryMode = {
     default: 'default',
     insensitive: 'insensitive'
 };
+export const NullsOrder = {
+    first: 'first',
+    last: 'last'
+};
 export const JsonNullValueFilter = {
     DbNull: DbNull,
     JsonNull: JsonNull,
     AnyNull: AnyNull
-};
-export const NullsOrder = {
-    first: 'first',
-    last: 'last'
 };
 export const defineExtension = runtime.Extensions.defineExtension;
 //# sourceMappingURL=prismaNamespace.js.map

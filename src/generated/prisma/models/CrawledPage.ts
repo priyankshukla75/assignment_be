@@ -29,11 +29,19 @@ export type AggregateCrawledPage = {
 export type CrawledPageAvgAggregateOutputType = {
   statusCode: number | null
   h1Count: number | null
+  h2Count: number | null
+  internalLinkCount: number | null
+  responseTimeMs: number | null
+  htmlBytes: number | null
 }
 
 export type CrawledPageSumAggregateOutputType = {
   statusCode: number | null
   h1Count: number | null
+  h2Count: number | null
+  internalLinkCount: number | null
+  responseTimeMs: number | null
+  htmlBytes: number | null
 }
 
 export type CrawledPageMinAggregateOutputType = {
@@ -45,6 +53,11 @@ export type CrawledPageMinAggregateOutputType = {
   description: string | null
   canonical: string | null
   h1Count: number | null
+  h2Count: number | null
+  internalLinkCount: number | null
+  responseTimeMs: number | null
+  htmlBytes: number | null
+  hasStructuredData: boolean | null
   createdAt: Date | null
 }
 
@@ -57,6 +70,11 @@ export type CrawledPageMaxAggregateOutputType = {
   description: string | null
   canonical: string | null
   h1Count: number | null
+  h2Count: number | null
+  internalLinkCount: number | null
+  responseTimeMs: number | null
+  htmlBytes: number | null
+  hasStructuredData: boolean | null
   createdAt: Date | null
 }
 
@@ -69,6 +87,11 @@ export type CrawledPageCountAggregateOutputType = {
   description: number
   canonical: number
   h1Count: number
+  h2Count: number
+  internalLinkCount: number
+  responseTimeMs: number
+  htmlBytes: number
+  hasStructuredData: number
   createdAt: number
   _all: number
 }
@@ -77,11 +100,19 @@ export type CrawledPageCountAggregateOutputType = {
 export type CrawledPageAvgAggregateInputType = {
   statusCode?: true
   h1Count?: true
+  h2Count?: true
+  internalLinkCount?: true
+  responseTimeMs?: true
+  htmlBytes?: true
 }
 
 export type CrawledPageSumAggregateInputType = {
   statusCode?: true
   h1Count?: true
+  h2Count?: true
+  internalLinkCount?: true
+  responseTimeMs?: true
+  htmlBytes?: true
 }
 
 export type CrawledPageMinAggregateInputType = {
@@ -93,6 +124,11 @@ export type CrawledPageMinAggregateInputType = {
   description?: true
   canonical?: true
   h1Count?: true
+  h2Count?: true
+  internalLinkCount?: true
+  responseTimeMs?: true
+  htmlBytes?: true
+  hasStructuredData?: true
   createdAt?: true
 }
 
@@ -105,6 +141,11 @@ export type CrawledPageMaxAggregateInputType = {
   description?: true
   canonical?: true
   h1Count?: true
+  h2Count?: true
+  internalLinkCount?: true
+  responseTimeMs?: true
+  htmlBytes?: true
+  hasStructuredData?: true
   createdAt?: true
 }
 
@@ -117,6 +158,11 @@ export type CrawledPageCountAggregateInputType = {
   description?: true
   canonical?: true
   h1Count?: true
+  h2Count?: true
+  internalLinkCount?: true
+  responseTimeMs?: true
+  htmlBytes?: true
+  hasStructuredData?: true
   createdAt?: true
   _all?: true
 }
@@ -216,6 +262,11 @@ export type CrawledPageGroupByOutputType = {
   description: string | null
   canonical: string | null
   h1Count: number
+  h2Count: number
+  internalLinkCount: number
+  responseTimeMs: number | null
+  htmlBytes: number | null
+  hasStructuredData: boolean
   createdAt: Date
   _count: CrawledPageCountAggregateOutputType | null
   _avg: CrawledPageAvgAggregateOutputType | null
@@ -251,6 +302,11 @@ export type CrawledPageWhereInput = {
   description?: Prisma.StringNullableFilter<"CrawledPage"> | string | null
   canonical?: Prisma.StringNullableFilter<"CrawledPage"> | string | null
   h1Count?: Prisma.IntFilter<"CrawledPage"> | number
+  h2Count?: Prisma.IntFilter<"CrawledPage"> | number
+  internalLinkCount?: Prisma.IntFilter<"CrawledPage"> | number
+  responseTimeMs?: Prisma.IntNullableFilter<"CrawledPage"> | number | null
+  htmlBytes?: Prisma.IntNullableFilter<"CrawledPage"> | number | null
+  hasStructuredData?: Prisma.BoolFilter<"CrawledPage"> | boolean
   createdAt?: Prisma.DateTimeFilter<"CrawledPage"> | Date | string
   audit?: Prisma.XOR<Prisma.AuditScalarRelationFilter, Prisma.AuditWhereInput>
   issues?: Prisma.AuditIssueListRelationFilter
@@ -265,6 +321,11 @@ export type CrawledPageOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   canonical?: Prisma.SortOrderInput | Prisma.SortOrder
   h1Count?: Prisma.SortOrder
+  h2Count?: Prisma.SortOrder
+  internalLinkCount?: Prisma.SortOrder
+  responseTimeMs?: Prisma.SortOrderInput | Prisma.SortOrder
+  htmlBytes?: Prisma.SortOrderInput | Prisma.SortOrder
+  hasStructuredData?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   audit?: Prisma.AuditOrderByWithRelationInput
   issues?: Prisma.AuditIssueOrderByRelationAggregateInput
@@ -283,6 +344,11 @@ export type CrawledPageWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"CrawledPage"> | string | null
   canonical?: Prisma.StringNullableFilter<"CrawledPage"> | string | null
   h1Count?: Prisma.IntFilter<"CrawledPage"> | number
+  h2Count?: Prisma.IntFilter<"CrawledPage"> | number
+  internalLinkCount?: Prisma.IntFilter<"CrawledPage"> | number
+  responseTimeMs?: Prisma.IntNullableFilter<"CrawledPage"> | number | null
+  htmlBytes?: Prisma.IntNullableFilter<"CrawledPage"> | number | null
+  hasStructuredData?: Prisma.BoolFilter<"CrawledPage"> | boolean
   createdAt?: Prisma.DateTimeFilter<"CrawledPage"> | Date | string
   audit?: Prisma.XOR<Prisma.AuditScalarRelationFilter, Prisma.AuditWhereInput>
   issues?: Prisma.AuditIssueListRelationFilter
@@ -297,6 +363,11 @@ export type CrawledPageOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   canonical?: Prisma.SortOrderInput | Prisma.SortOrder
   h1Count?: Prisma.SortOrder
+  h2Count?: Prisma.SortOrder
+  internalLinkCount?: Prisma.SortOrder
+  responseTimeMs?: Prisma.SortOrderInput | Prisma.SortOrder
+  htmlBytes?: Prisma.SortOrderInput | Prisma.SortOrder
+  hasStructuredData?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.CrawledPageCountOrderByAggregateInput
   _avg?: Prisma.CrawledPageAvgOrderByAggregateInput
@@ -317,6 +388,11 @@ export type CrawledPageScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"CrawledPage"> | string | null
   canonical?: Prisma.StringNullableWithAggregatesFilter<"CrawledPage"> | string | null
   h1Count?: Prisma.IntWithAggregatesFilter<"CrawledPage"> | number
+  h2Count?: Prisma.IntWithAggregatesFilter<"CrawledPage"> | number
+  internalLinkCount?: Prisma.IntWithAggregatesFilter<"CrawledPage"> | number
+  responseTimeMs?: Prisma.IntNullableWithAggregatesFilter<"CrawledPage"> | number | null
+  htmlBytes?: Prisma.IntNullableWithAggregatesFilter<"CrawledPage"> | number | null
+  hasStructuredData?: Prisma.BoolWithAggregatesFilter<"CrawledPage"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CrawledPage"> | Date | string
 }
 
@@ -328,6 +404,11 @@ export type CrawledPageCreateInput = {
   description?: string | null
   canonical?: string | null
   h1Count?: number
+  h2Count?: number
+  internalLinkCount?: number
+  responseTimeMs?: number | null
+  htmlBytes?: number | null
+  hasStructuredData?: boolean
   createdAt?: Date | string
   audit: Prisma.AuditCreateNestedOneWithoutPagesInput
   issues?: Prisma.AuditIssueCreateNestedManyWithoutPageInput
@@ -342,6 +423,11 @@ export type CrawledPageUncheckedCreateInput = {
   description?: string | null
   canonical?: string | null
   h1Count?: number
+  h2Count?: number
+  internalLinkCount?: number
+  responseTimeMs?: number | null
+  htmlBytes?: number | null
+  hasStructuredData?: boolean
   createdAt?: Date | string
   issues?: Prisma.AuditIssueUncheckedCreateNestedManyWithoutPageInput
 }
@@ -354,6 +440,11 @@ export type CrawledPageUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canonical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   h1Count?: Prisma.IntFieldUpdateOperationsInput | number
+  h2Count?: Prisma.IntFieldUpdateOperationsInput | number
+  internalLinkCount?: Prisma.IntFieldUpdateOperationsInput | number
+  responseTimeMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  htmlBytes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hasStructuredData?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audit?: Prisma.AuditUpdateOneRequiredWithoutPagesNestedInput
   issues?: Prisma.AuditIssueUpdateManyWithoutPageNestedInput
@@ -368,6 +459,11 @@ export type CrawledPageUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canonical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   h1Count?: Prisma.IntFieldUpdateOperationsInput | number
+  h2Count?: Prisma.IntFieldUpdateOperationsInput | number
+  internalLinkCount?: Prisma.IntFieldUpdateOperationsInput | number
+  responseTimeMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  htmlBytes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hasStructuredData?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   issues?: Prisma.AuditIssueUncheckedUpdateManyWithoutPageNestedInput
 }
@@ -381,6 +477,11 @@ export type CrawledPageCreateManyInput = {
   description?: string | null
   canonical?: string | null
   h1Count?: number
+  h2Count?: number
+  internalLinkCount?: number
+  responseTimeMs?: number | null
+  htmlBytes?: number | null
+  hasStructuredData?: boolean
   createdAt?: Date | string
 }
 
@@ -392,6 +493,11 @@ export type CrawledPageUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canonical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   h1Count?: Prisma.IntFieldUpdateOperationsInput | number
+  h2Count?: Prisma.IntFieldUpdateOperationsInput | number
+  internalLinkCount?: Prisma.IntFieldUpdateOperationsInput | number
+  responseTimeMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  htmlBytes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hasStructuredData?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -404,6 +510,11 @@ export type CrawledPageUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canonical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   h1Count?: Prisma.IntFieldUpdateOperationsInput | number
+  h2Count?: Prisma.IntFieldUpdateOperationsInput | number
+  internalLinkCount?: Prisma.IntFieldUpdateOperationsInput | number
+  responseTimeMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  htmlBytes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hasStructuredData?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -431,12 +542,21 @@ export type CrawledPageCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   canonical?: Prisma.SortOrder
   h1Count?: Prisma.SortOrder
+  h2Count?: Prisma.SortOrder
+  internalLinkCount?: Prisma.SortOrder
+  responseTimeMs?: Prisma.SortOrder
+  htmlBytes?: Prisma.SortOrder
+  hasStructuredData?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type CrawledPageAvgOrderByAggregateInput = {
   statusCode?: Prisma.SortOrder
   h1Count?: Prisma.SortOrder
+  h2Count?: Prisma.SortOrder
+  internalLinkCount?: Prisma.SortOrder
+  responseTimeMs?: Prisma.SortOrder
+  htmlBytes?: Prisma.SortOrder
 }
 
 export type CrawledPageMaxOrderByAggregateInput = {
@@ -448,6 +568,11 @@ export type CrawledPageMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   canonical?: Prisma.SortOrder
   h1Count?: Prisma.SortOrder
+  h2Count?: Prisma.SortOrder
+  internalLinkCount?: Prisma.SortOrder
+  responseTimeMs?: Prisma.SortOrder
+  htmlBytes?: Prisma.SortOrder
+  hasStructuredData?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -460,12 +585,21 @@ export type CrawledPageMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   canonical?: Prisma.SortOrder
   h1Count?: Prisma.SortOrder
+  h2Count?: Prisma.SortOrder
+  internalLinkCount?: Prisma.SortOrder
+  responseTimeMs?: Prisma.SortOrder
+  htmlBytes?: Prisma.SortOrder
+  hasStructuredData?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type CrawledPageSumOrderByAggregateInput = {
   statusCode?: Prisma.SortOrder
   h1Count?: Prisma.SortOrder
+  h2Count?: Prisma.SortOrder
+  internalLinkCount?: Prisma.SortOrder
+  responseTimeMs?: Prisma.SortOrder
+  htmlBytes?: Prisma.SortOrder
 }
 
 export type CrawledPageNullableScalarRelationFilter = {
@@ -539,6 +673,11 @@ export type CrawledPageCreateWithoutAuditInput = {
   description?: string | null
   canonical?: string | null
   h1Count?: number
+  h2Count?: number
+  internalLinkCount?: number
+  responseTimeMs?: number | null
+  htmlBytes?: number | null
+  hasStructuredData?: boolean
   createdAt?: Date | string
   issues?: Prisma.AuditIssueCreateNestedManyWithoutPageInput
 }
@@ -551,6 +690,11 @@ export type CrawledPageUncheckedCreateWithoutAuditInput = {
   description?: string | null
   canonical?: string | null
   h1Count?: number
+  h2Count?: number
+  internalLinkCount?: number
+  responseTimeMs?: number | null
+  htmlBytes?: number | null
+  hasStructuredData?: boolean
   createdAt?: Date | string
   issues?: Prisma.AuditIssueUncheckedCreateNestedManyWithoutPageInput
 }
@@ -593,6 +737,11 @@ export type CrawledPageScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"CrawledPage"> | string | null
   canonical?: Prisma.StringNullableFilter<"CrawledPage"> | string | null
   h1Count?: Prisma.IntFilter<"CrawledPage"> | number
+  h2Count?: Prisma.IntFilter<"CrawledPage"> | number
+  internalLinkCount?: Prisma.IntFilter<"CrawledPage"> | number
+  responseTimeMs?: Prisma.IntNullableFilter<"CrawledPage"> | number | null
+  htmlBytes?: Prisma.IntNullableFilter<"CrawledPage"> | number | null
+  hasStructuredData?: Prisma.BoolFilter<"CrawledPage"> | boolean
   createdAt?: Prisma.DateTimeFilter<"CrawledPage"> | Date | string
 }
 
@@ -604,6 +753,11 @@ export type CrawledPageCreateWithoutIssuesInput = {
   description?: string | null
   canonical?: string | null
   h1Count?: number
+  h2Count?: number
+  internalLinkCount?: number
+  responseTimeMs?: number | null
+  htmlBytes?: number | null
+  hasStructuredData?: boolean
   createdAt?: Date | string
   audit: Prisma.AuditCreateNestedOneWithoutPagesInput
 }
@@ -617,6 +771,11 @@ export type CrawledPageUncheckedCreateWithoutIssuesInput = {
   description?: string | null
   canonical?: string | null
   h1Count?: number
+  h2Count?: number
+  internalLinkCount?: number
+  responseTimeMs?: number | null
+  htmlBytes?: number | null
+  hasStructuredData?: boolean
   createdAt?: Date | string
 }
 
@@ -644,6 +803,11 @@ export type CrawledPageUpdateWithoutIssuesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canonical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   h1Count?: Prisma.IntFieldUpdateOperationsInput | number
+  h2Count?: Prisma.IntFieldUpdateOperationsInput | number
+  internalLinkCount?: Prisma.IntFieldUpdateOperationsInput | number
+  responseTimeMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  htmlBytes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hasStructuredData?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audit?: Prisma.AuditUpdateOneRequiredWithoutPagesNestedInput
 }
@@ -657,6 +821,11 @@ export type CrawledPageUncheckedUpdateWithoutIssuesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canonical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   h1Count?: Prisma.IntFieldUpdateOperationsInput | number
+  h2Count?: Prisma.IntFieldUpdateOperationsInput | number
+  internalLinkCount?: Prisma.IntFieldUpdateOperationsInput | number
+  responseTimeMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  htmlBytes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hasStructuredData?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -668,6 +837,11 @@ export type CrawledPageCreateManyAuditInput = {
   description?: string | null
   canonical?: string | null
   h1Count?: number
+  h2Count?: number
+  internalLinkCount?: number
+  responseTimeMs?: number | null
+  htmlBytes?: number | null
+  hasStructuredData?: boolean
   createdAt?: Date | string
 }
 
@@ -679,6 +853,11 @@ export type CrawledPageUpdateWithoutAuditInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canonical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   h1Count?: Prisma.IntFieldUpdateOperationsInput | number
+  h2Count?: Prisma.IntFieldUpdateOperationsInput | number
+  internalLinkCount?: Prisma.IntFieldUpdateOperationsInput | number
+  responseTimeMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  htmlBytes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hasStructuredData?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   issues?: Prisma.AuditIssueUpdateManyWithoutPageNestedInput
 }
@@ -691,6 +870,11 @@ export type CrawledPageUncheckedUpdateWithoutAuditInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canonical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   h1Count?: Prisma.IntFieldUpdateOperationsInput | number
+  h2Count?: Prisma.IntFieldUpdateOperationsInput | number
+  internalLinkCount?: Prisma.IntFieldUpdateOperationsInput | number
+  responseTimeMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  htmlBytes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hasStructuredData?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   issues?: Prisma.AuditIssueUncheckedUpdateManyWithoutPageNestedInput
 }
@@ -703,6 +887,11 @@ export type CrawledPageUncheckedUpdateManyWithoutAuditInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canonical?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   h1Count?: Prisma.IntFieldUpdateOperationsInput | number
+  h2Count?: Prisma.IntFieldUpdateOperationsInput | number
+  internalLinkCount?: Prisma.IntFieldUpdateOperationsInput | number
+  responseTimeMs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  htmlBytes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  hasStructuredData?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -746,6 +935,11 @@ export type CrawledPageSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   description?: boolean
   canonical?: boolean
   h1Count?: boolean
+  h2Count?: boolean
+  internalLinkCount?: boolean
+  responseTimeMs?: boolean
+  htmlBytes?: boolean
+  hasStructuredData?: boolean
   createdAt?: boolean
   audit?: boolean | Prisma.AuditDefaultArgs<ExtArgs>
   issues?: boolean | Prisma.CrawledPage$issuesArgs<ExtArgs>
@@ -761,6 +955,11 @@ export type CrawledPageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   description?: boolean
   canonical?: boolean
   h1Count?: boolean
+  h2Count?: boolean
+  internalLinkCount?: boolean
+  responseTimeMs?: boolean
+  htmlBytes?: boolean
+  hasStructuredData?: boolean
   createdAt?: boolean
   audit?: boolean | Prisma.AuditDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["crawledPage"]>
@@ -774,6 +973,11 @@ export type CrawledPageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   description?: boolean
   canonical?: boolean
   h1Count?: boolean
+  h2Count?: boolean
+  internalLinkCount?: boolean
+  responseTimeMs?: boolean
+  htmlBytes?: boolean
+  hasStructuredData?: boolean
   createdAt?: boolean
   audit?: boolean | Prisma.AuditDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["crawledPage"]>
@@ -787,10 +991,15 @@ export type CrawledPageSelectScalar = {
   description?: boolean
   canonical?: boolean
   h1Count?: boolean
+  h2Count?: boolean
+  internalLinkCount?: boolean
+  responseTimeMs?: boolean
+  htmlBytes?: boolean
+  hasStructuredData?: boolean
   createdAt?: boolean
 }
 
-export type CrawledPageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "auditId" | "url" | "statusCode" | "title" | "description" | "canonical" | "h1Count" | "createdAt", ExtArgs["result"]["crawledPage"]>
+export type CrawledPageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "auditId" | "url" | "statusCode" | "title" | "description" | "canonical" | "h1Count" | "h2Count" | "internalLinkCount" | "responseTimeMs" | "htmlBytes" | "hasStructuredData" | "createdAt", ExtArgs["result"]["crawledPage"]>
 export type CrawledPageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   audit?: boolean | Prisma.AuditDefaultArgs<ExtArgs>
   issues?: boolean | Prisma.CrawledPage$issuesArgs<ExtArgs>
@@ -818,6 +1027,11 @@ export type $CrawledPagePayload<ExtArgs extends runtime.Types.Extensions.Interna
     description: string | null
     canonical: string | null
     h1Count: number
+    h2Count: number
+    internalLinkCount: number
+    responseTimeMs: number | null
+    htmlBytes: number | null
+    hasStructuredData: boolean
     createdAt: Date
   }, ExtArgs["result"]["crawledPage"]>
   composites: {}
@@ -1252,6 +1466,11 @@ export interface CrawledPageFieldRefs {
   readonly description: Prisma.FieldRef<"CrawledPage", 'String'>
   readonly canonical: Prisma.FieldRef<"CrawledPage", 'String'>
   readonly h1Count: Prisma.FieldRef<"CrawledPage", 'Int'>
+  readonly h2Count: Prisma.FieldRef<"CrawledPage", 'Int'>
+  readonly internalLinkCount: Prisma.FieldRef<"CrawledPage", 'Int'>
+  readonly responseTimeMs: Prisma.FieldRef<"CrawledPage", 'Int'>
+  readonly htmlBytes: Prisma.FieldRef<"CrawledPage", 'Int'>
+  readonly hasStructuredData: Prisma.FieldRef<"CrawledPage", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"CrawledPage", 'DateTime'>
 }
     

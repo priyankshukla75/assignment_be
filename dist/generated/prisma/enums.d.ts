@@ -33,3 +33,26 @@ export declare const LighthouseDevice: {
     readonly DESKTOP: "DESKTOP";
 };
 export type LighthouseDevice = (typeof LighthouseDevice)[keyof typeof LighthouseDevice];
+export declare const AccountRole: {
+    readonly USER: "USER";
+    readonly ADMIN: "ADMIN";
+};
+export type AccountRole = (typeof AccountRole)[keyof typeof AccountRole];
+export declare const PlanTier: {
+    readonly FREE: "FREE";
+    readonly PRO: "PRO";
+    readonly BUSINESS: "BUSINESS";
+};
+export type PlanTier = (typeof PlanTier)[keyof typeof PlanTier];
+export declare const SubscriptionStatus: {
+    readonly ACTIVE: "ACTIVE";
+    readonly CANCELLED: "CANCELLED";
+    readonly PAST_DUE: "PAST_DUE";
+};
+export type SubscriptionStatus = (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus];
+export declare const BillingCheckoutStatus: {
+    readonly PENDING: "PENDING";
+    readonly PAID: "PAID";
+    readonly EXPIRED: "EXPIRED";
+};
+export type BillingCheckoutStatus = (typeof BillingCheckoutStatus)[keyof typeof BillingCheckoutStatus];

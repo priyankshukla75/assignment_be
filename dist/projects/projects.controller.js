@@ -15,6 +15,7 @@ import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SessionGuard } from '../auth/session.guard.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { UpdateProjectDto } from './dto/update-project.dto.js';
+import { UpdateProjectScheduleDto } from './dto/update-project-schedule.dto.js';
 import { ProjectsService } from './projects.service.js';
 let ProjectsController = class ProjectsController {
     projects;
@@ -29,6 +30,9 @@ let ProjectsController = class ProjectsController {
     }
     update(request, projectId, input) {
         return this.projects.update(request.userId, projectId, input);
+    }
+    updateSchedule(request, projectId, input) {
+        return this.projects.updateSchedule(request.userId, projectId, input);
     }
     remove(request, projectId) {
         return this.projects.remove(request.userId, projectId);
@@ -61,6 +65,16 @@ __decorate([
     __metadata("design:paramtypes", [Object, String, UpdateProjectDto]),
     __metadata("design:returntype", void 0)
 ], ProjectsController.prototype, "update", null);
+__decorate([
+    Patch(':id/schedule'),
+    ApiOperation({ summary: 'Set a plan-limited audit schedule' }),
+    __param(0, Req()),
+    __param(1, Param('id')),
+    __param(2, Body()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String, UpdateProjectScheduleDto]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "updateSchedule", null);
 __decorate([
     Delete(':id'),
     ApiOperation({ summary: 'Delete a website project' }),

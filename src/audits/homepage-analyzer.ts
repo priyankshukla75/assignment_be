@@ -32,6 +32,42 @@ export function extractHomepageMetadata(html: string) {
   };
 }
 
+export function extractPageAuditMetadata(html: string, pageUrl: string) {
+  const document = inspectHtml(html);
+  const baseUrl = new URL(pageUrl);
+  const internalLinks = [...new Set(
+    document.links.flatMap((href) => {
+      try {
+        const url = new URL(href, baseUrl);
+        if (
+          !['http:', 'https:'].includes(url.protocol) ||
+          url.hostname !== baseUrl.hostname ||
+          url.username ||
+          url.password
+        ) {
+          return [];
+        }
+        url.hash = '';
+        url.search = '';
+        url.pathname = url.pathname.replace(/\/+$/, '') || '/';
+        const normalized = url.toString();
+        return normalized === baseUrl.toString() ? [] : [normalized];
+      } catch {
+        return [];
+      }
+    }),
+  )].slice(0, 100);
+  return {
+    title: document.title,
+    description: document.description,
+    canonical: document.canonical,
+    h1Count: document.h1Count,
+    h2Count: document.h2Count,
+    internalLinks,
+    hasStructuredData: document.hasStructuredData,
+  };
+}
+
 export function analyzeHomepage(response: WebsiteResponse): Finding[] {
   const findings: Finding[] = [];
   const contentType = headerValue(response, 'content-type');
@@ -97,10 +133,44 @@ export function analyzeHomepage(response: WebsiteResponse): Finding[] {
     description,
     canonical,
     h1Count,
+    h2Count,
     missingAltCount,
     missingAlt,
+    links,
+    headingLevels,
+    hasStructuredData,
   } = page;
 
+  if (response.responseTimeMs > 2000) {
+    findings.push(
+      finding(
+        'PERFORMANCE',
+        'RESPONSE_TIME_SLOW',
+        'Homepage response is slow',
+        'The homepage took more than two seconds to return its HTML response.',
+        IssueSeverity.MEDIUM,
+        `${response.responseTimeMs} ms`,
+        '2000 ms or less',
+        'Reduce server processing time, optimize database requests, and use caching where appropriate.',
+        { responseTimeMs: response.responseTimeMs },
+      ),
+    );
+  }
+  if (response.htmlBytes > 500 * 1024) {
+    findings.push(
+      finding(
+        'PERFORMANCE',
+        'HTML_SIZE_LARGE',
+        'Homepage HTML is large',
+        'The homepage HTML response exceeds 500 KB.',
+        IssueSeverity.LOW,
+        `${response.htmlBytes} bytes`,
+        '500 KB or less',
+        'Remove unnecessary markup and defer non-critical content.',
+        { htmlBytes: response.htmlBytes },
+      ),
+    );
+  }
   if (!title) {
     findings.push(
       finding(
@@ -174,6 +244,73 @@ export function analyzeHomepage(response: WebsiteResponse): Finding[] {
       ),
     );
   }
+  if (h1Count > 0 && h2Count === 0) {
+    findings.push(
+      finding(
+        'SEO',
+        'H2_MISSING',
+        'Supporting heading structure is missing',
+        'The page has an H1 but no H2 headings to organize its sections.',
+        IssueSeverity.INFO,
+        '0 H2 elements',
+        'Use headings that reflect the page structure',
+        'Use meaningful heading levels to organize longer page content.',
+        { h1Count, h2Count },
+      ),
+    );
+  }
+  if (headingLevels.some((level, index) => index > 0 && level > headingLevels[index - 1] + 1)) {
+    findings.push(
+      finding(
+        'ACCESSIBILITY',
+        'HEADING_LEVEL_SKIPPED',
+        'Heading levels are skipped',
+        'The page heading outline skips one or more heading levels.',
+        IssueSeverity.LOW,
+        headingLevels.join(' → '),
+        'Use a sequential heading outline',
+        'Keep heading levels in order so assistive technology users can navigate the page.',
+        { headingLevels },
+      ),
+    );
+  }
+  const internalLinkCount = links.filter((href) => {
+    try {
+      return new URL(href, response.finalUrl).hostname === new URL(response.finalUrl).hostname;
+    } catch {
+      return false;
+    }
+  }).length;
+  if (internalLinkCount === 0) {
+    findings.push(
+      finding(
+        'SEO',
+        'INTERNAL_LINKS_MISSING',
+        'No internal links were found',
+        'The homepage did not expose links to other pages on the same host.',
+        IssueSeverity.LOW,
+        '0 internal links',
+        'Useful links to relevant site pages',
+        'Link to relevant internal pages to help visitors and crawlers navigate the site.',
+        { internalLinkCount },
+      ),
+    );
+  }
+  if (!hasStructuredData) {
+    findings.push(
+      finding(
+        'SEO',
+        'STRUCTURED_DATA_MISSING',
+        'Schema.org structured data was not found',
+        'The page has no detected Schema.org JSON-LD or microdata.',
+        IssueSeverity.LOW,
+        null,
+        'Accurate structured data where applicable',
+        'Add valid Schema.org structured data that accurately describes the organization or page.',
+        { hasStructuredData },
+      ),
+    );
+  }
   if (!canonical) {
     findings.push(
       finding(
@@ -237,6 +374,45 @@ export function analyzeHomepage(response: WebsiteResponse): Finding[] {
   return findings;
 }
 
+export function analyzeSiteFiles(
+  baseUrl: string,
+  robotsStatus: number | null,
+  sitemapStatus: number | null,
+): Finding[] {
+  const findings: Finding[] = [];
+  if (robotsStatus === null || robotsStatus >= 400) {
+    findings.push(
+      finding(
+        'TECHNICAL',
+        'ROBOTS_TXT_UNAVAILABLE',
+        'robots.txt is unavailable',
+        'A robots.txt file could not be retrieved from the site root.',
+        IssueSeverity.LOW,
+        robotsStatus === null ? 'request failed' : `HTTP ${robotsStatus}`,
+        'A reachable robots.txt response',
+        'Publish a robots.txt file that gives crawlers clear access rules.',
+        { statusCode: robotsStatus, url: new URL('/robots.txt', baseUrl).toString() },
+      ),
+    );
+  }
+  if (sitemapStatus === null || sitemapStatus >= 400) {
+    findings.push(
+      finding(
+        'SEO',
+        'SITEMAP_UNAVAILABLE',
+        'sitemap.xml is unavailable',
+        'A sitemap was not found at the standard sitemap.xml path.',
+        IssueSeverity.LOW,
+        sitemapStatus === null ? 'request failed' : `HTTP ${sitemapStatus}`,
+        'A reachable XML sitemap',
+        'Publish sitemap.xml and reference it from robots.txt when appropriate.',
+        { statusCode: sitemapStatus, url: new URL('/sitemap.xml', baseUrl).toString() },
+      ),
+    );
+  }
+  return findings;
+}
+
 function finding(
   category: string,
   code: string,
@@ -273,8 +449,12 @@ function inspectHtml(html: string) {
   let description: string | null = null;
   let canonical: string | null = null;
   let h1Count = 0;
+  let h2Count = 0;
   let missingAltCount = 0;
   const missingAlt: string[] = [];
+  const links: string[] = [];
+  const headingLevels: number[] = [];
+  let hasStructuredData = false;
 
   while (stack.length > 0) {
     const node = stack.pop();
@@ -292,7 +472,35 @@ function inspectHtml(html: string) {
       if (rel.includes('canonical') && href) canonical = href;
     } else if (node.tagName === 'h1') {
       h1Count += 1;
-    } else if (node.tagName === 'img' && attribute(node, 'alt') === undefined) {
+      headingLevels.push(1);
+    } else if (node.tagName === 'h2') {
+      h2Count += 1;
+      headingLevels.push(2);
+    } else if (node.tagName === 'h3') {
+      headingLevels.push(3);
+    } else if (node.tagName === 'h4') {
+      headingLevels.push(4);
+    } else if (node.tagName === 'h5') {
+      headingLevels.push(5);
+    } else if (node.tagName === 'h6') {
+      headingLevels.push(6);
+    } else if (node.tagName === 'a') {
+      const href = attribute(node, 'href')?.trim();
+      if (href && links.length < 200) links.push(href);
+    } else if (node.tagName === 'script') {
+      const type = attribute(node, 'type')?.toLowerCase();
+      if (
+        type === 'application/ld+json' &&
+        textContent(node).toLowerCase().includes('schema.org')
+      ) {
+        hasStructuredData = true;
+      }
+    }
+    const itemType = attribute(node, 'itemtype')?.toLowerCase();
+    if (itemType?.includes('schema.org')) {
+      hasStructuredData = true;
+    }
+    if (node.tagName === 'img' && attribute(node, 'alt') === undefined) {
       missingAltCount += 1;
       if (missingAlt.length < 10) {
         missingAlt.push(attribute(node, 'src') ?? '(source missing)');
@@ -310,8 +518,12 @@ function inspectHtml(html: string) {
     description,
     canonical,
     h1Count,
+    h2Count,
     missingAltCount,
     missingAlt,
+    links,
+    headingLevels,
+    hasStructuredData,
   };
 }
 

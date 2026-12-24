@@ -7,22 +7,19 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-var AuditsService_1;
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, ServiceUnavailableException, } from '@nestjs/common';
 import { AuditStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../database/prisma.service.js';
-import { analyzeHomepage, extractHomepageMetadata, } from './homepage-analyzer.js';
-import { PerformanceAnalysisService } from './performance-analysis.service.js';
-import { SafeWebsiteFetcher } from './safe-website-fetcher.js';
-let AuditsService = AuditsService_1 = class AuditsService {
+import { PlanService } from '../billing/plan.service.js';
+import { AuditQueueService } from './audit-queue.service.js';
+let AuditsService = class AuditsService {
     prisma;
-    fetcher;
-    performanceAnalysis;
-    logger = new Logger(AuditsService_1.name);
-    constructor(prisma, fetcher, performanceAnalysis) {
+    queue;
+    plans;
+    constructor(prisma, queue, plans) {
         this.prisma = prisma;
-        this.fetcher = fetcher;
-        this.performanceAnalysis = performanceAnalysis;
+        this.queue = queue;
+        this.plans = plans;
     }
     async start(userId, projectId) {
         const project = await this.prisma.project.findFirst({
@@ -30,14 +27,40 @@ let AuditsService = AuditsService_1 = class AuditsService {
         });
         if (!project)
             throw new NotFoundException('Project not found');
+        const activeAudit = await this.prisma.audit.findFirst({
+            where: {
+                projectId,
+                status: { in: [AuditStatus.QUEUED, AuditStatus.RUNNING] },
+            },
+            orderBy: { createdAt: 'desc' },
+        });
+        if (activeAudit) {
+            throw new ConflictException('An audit is already queued or running for this website.');
+        }
+        const plan = await this.plans.getSnapshot(userId);
         const audit = await this.prisma.audit.create({
-            data: { projectId, status: AuditStatus.RUNNING, startedAt: new Date() },
+            data: {
+                projectId,
+                status: AuditStatus.QUEUED,
+                priority: plan.limits.priority,
+            },
         });
-        setImmediate(() => {
-            void this.run(audit.id, project.domain).catch((error) => {
-                this.logger.error(`Audit ${audit.id} failure could not be persisted`, error instanceof Error ? error.stack : undefined);
+        try {
+            await this.queue.enqueue(audit.id, plan.limits.priority);
+        }
+        catch (error) {
+            await this.prisma.audit.update({
+                where: { id: audit.id },
+                data: {
+                    status: AuditStatus.FAILED,
+                    completedAt: new Date(),
+                    error: 'The background audit queue is unavailable. Check Redis configuration.',
+                },
             });
-        });
+            if (error instanceof ServiceUnavailableException)
+                throw error;
+            throw new ServiceUnavailableException('The background audit queue is unavailable. Check Redis configuration.');
+        }
         return audit;
     }
     async listForProject(userId, projectId) {
@@ -80,61 +103,12 @@ let AuditsService = AuditsService_1 = class AuditsService {
             data: { status },
         });
     }
-    async run(auditId, projectUrl) {
-        try {
-            const response = await this.fetcher.fetchHomepage(projectUrl);
-            const metadata = extractHomepageMetadata(response.body);
-            const page = await this.prisma.crawledPage.create({
-                data: {
-                    auditId,
-                    url: response.finalUrl,
-                    statusCode: response.statusCode,
-                    title: metadata.title,
-                    description: metadata.description,
-                    canonical: metadata.canonical,
-                    h1Count: metadata.h1Count,
-                },
-            });
-            const findings = analyzeHomepage(response);
-            if (findings.length > 0) {
-                await this.prisma.auditIssue.createMany({
-                    data: findings.map((finding) => ({
-                        auditId,
-                        pageId: page.id,
-                        ...finding,
-                        affectedUrl: response.finalUrl,
-                        source: 'rule-based',
-                    })),
-                });
-            }
-            const performanceAnalysis = await this.performanceAnalysis.analyze(response, findings);
-            await this.prisma.audit.update({
-                where: { id: auditId },
-                data: {
-                    status: AuditStatus.COMPLETED,
-                    completedAt: new Date(),
-                    performanceAnalysis,
-                },
-            });
-        }
-        catch (error) {
-            this.logger.error(`Audit ${auditId} could not be completed`, error instanceof Error ? error.stack : undefined);
-            await this.prisma.audit.update({
-                where: { id: auditId },
-                data: {
-                    status: AuditStatus.FAILED,
-                    completedAt: new Date(),
-                    error: 'The website could not be analyzed. Verify its public HTTP or HTTPS address.',
-                },
-            });
-        }
-    }
 };
-AuditsService = AuditsService_1 = __decorate([
+AuditsService = __decorate([
     Injectable(),
     __metadata("design:paramtypes", [PrismaService,
-        SafeWebsiteFetcher,
-        PerformanceAnalysisService])
+        AuditQueueService,
+        PlanService])
 ], AuditsService);
 export { AuditsService };
 //# sourceMappingURL=audits.service.js.map

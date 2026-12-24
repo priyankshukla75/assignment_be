@@ -28,10 +28,14 @@ export type AggregateAudit = {
 
 export type AuditAvgAggregateOutputType = {
   overallScore: number | null
+  attempts: number | null
+  priority: number | null
 }
 
 export type AuditSumAggregateOutputType = {
   overallScore: number | null
+  attempts: number | null
+  priority: number | null
 }
 
 export type AuditMinAggregateOutputType = {
@@ -40,6 +44,10 @@ export type AuditMinAggregateOutputType = {
   status: $Enums.AuditStatus | null
   overallScore: number | null
   error: string | null
+  attempts: number | null
+  priority: number | null
+  availableAt: Date | null
+  idempotencyKey: string | null
   startedAt: Date | null
   completedAt: Date | null
   createdAt: Date | null
@@ -51,6 +59,10 @@ export type AuditMaxAggregateOutputType = {
   status: $Enums.AuditStatus | null
   overallScore: number | null
   error: string | null
+  attempts: number | null
+  priority: number | null
+  availableAt: Date | null
+  idempotencyKey: string | null
   startedAt: Date | null
   completedAt: Date | null
   createdAt: Date | null
@@ -64,6 +76,10 @@ export type AuditCountAggregateOutputType = {
   scoreBreakdown: number
   performanceAnalysis: number
   error: number
+  attempts: number
+  priority: number
+  availableAt: number
+  idempotencyKey: number
   startedAt: number
   completedAt: number
   createdAt: number
@@ -73,10 +89,14 @@ export type AuditCountAggregateOutputType = {
 
 export type AuditAvgAggregateInputType = {
   overallScore?: true
+  attempts?: true
+  priority?: true
 }
 
 export type AuditSumAggregateInputType = {
   overallScore?: true
+  attempts?: true
+  priority?: true
 }
 
 export type AuditMinAggregateInputType = {
@@ -85,6 +105,10 @@ export type AuditMinAggregateInputType = {
   status?: true
   overallScore?: true
   error?: true
+  attempts?: true
+  priority?: true
+  availableAt?: true
+  idempotencyKey?: true
   startedAt?: true
   completedAt?: true
   createdAt?: true
@@ -96,6 +120,10 @@ export type AuditMaxAggregateInputType = {
   status?: true
   overallScore?: true
   error?: true
+  attempts?: true
+  priority?: true
+  availableAt?: true
+  idempotencyKey?: true
   startedAt?: true
   completedAt?: true
   createdAt?: true
@@ -109,6 +137,10 @@ export type AuditCountAggregateInputType = {
   scoreBreakdown?: true
   performanceAnalysis?: true
   error?: true
+  attempts?: true
+  priority?: true
+  availableAt?: true
+  idempotencyKey?: true
   startedAt?: true
   completedAt?: true
   createdAt?: true
@@ -209,6 +241,10 @@ export type AuditGroupByOutputType = {
   scoreBreakdown: runtime.JsonValue | null
   performanceAnalysis: runtime.JsonValue | null
   error: string | null
+  attempts: number
+  priority: number
+  availableAt: Date
+  idempotencyKey: string | null
   startedAt: Date | null
   completedAt: Date | null
   createdAt: Date
@@ -245,6 +281,10 @@ export type AuditWhereInput = {
   scoreBreakdown?: Prisma.JsonNullableFilter<"Audit">
   performanceAnalysis?: Prisma.JsonNullableFilter<"Audit">
   error?: Prisma.StringNullableFilter<"Audit"> | string | null
+  attempts?: Prisma.IntFilter<"Audit"> | number
+  priority?: Prisma.IntFilter<"Audit"> | number
+  availableAt?: Prisma.DateTimeFilter<"Audit"> | Date | string
+  idempotencyKey?: Prisma.StringNullableFilter<"Audit"> | string | null
   startedAt?: Prisma.DateTimeNullableFilter<"Audit"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"Audit"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Audit"> | Date | string
@@ -263,6 +303,10 @@ export type AuditOrderByWithRelationInput = {
   scoreBreakdown?: Prisma.SortOrderInput | Prisma.SortOrder
   performanceAnalysis?: Prisma.SortOrderInput | Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  availableAt?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -275,6 +319,7 @@ export type AuditOrderByWithRelationInput = {
 
 export type AuditWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  idempotencyKey?: string
   AND?: Prisma.AuditWhereInput | Prisma.AuditWhereInput[]
   OR?: Prisma.AuditWhereInput[]
   NOT?: Prisma.AuditWhereInput | Prisma.AuditWhereInput[]
@@ -284,6 +329,9 @@ export type AuditWhereUniqueInput = Prisma.AtLeast<{
   scoreBreakdown?: Prisma.JsonNullableFilter<"Audit">
   performanceAnalysis?: Prisma.JsonNullableFilter<"Audit">
   error?: Prisma.StringNullableFilter<"Audit"> | string | null
+  attempts?: Prisma.IntFilter<"Audit"> | number
+  priority?: Prisma.IntFilter<"Audit"> | number
+  availableAt?: Prisma.DateTimeFilter<"Audit"> | Date | string
   startedAt?: Prisma.DateTimeNullableFilter<"Audit"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"Audit"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Audit"> | Date | string
@@ -292,7 +340,7 @@ export type AuditWhereUniqueInput = Prisma.AtLeast<{
   issues?: Prisma.AuditIssueListRelationFilter
   recommendations?: Prisma.RecommendationListRelationFilter
   reports?: Prisma.ReportListRelationFilter
-}, "id">
+}, "id" | "idempotencyKey">
 
 export type AuditOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -302,6 +350,10 @@ export type AuditOrderByWithAggregationInput = {
   scoreBreakdown?: Prisma.SortOrderInput | Prisma.SortOrder
   performanceAnalysis?: Prisma.SortOrderInput | Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  availableAt?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrderInput | Prisma.SortOrder
   startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -323,6 +375,10 @@ export type AuditScalarWhereWithAggregatesInput = {
   scoreBreakdown?: Prisma.JsonNullableWithAggregatesFilter<"Audit">
   performanceAnalysis?: Prisma.JsonNullableWithAggregatesFilter<"Audit">
   error?: Prisma.StringNullableWithAggregatesFilter<"Audit"> | string | null
+  attempts?: Prisma.IntWithAggregatesFilter<"Audit"> | number
+  priority?: Prisma.IntWithAggregatesFilter<"Audit"> | number
+  availableAt?: Prisma.DateTimeWithAggregatesFilter<"Audit"> | Date | string
+  idempotencyKey?: Prisma.StringNullableWithAggregatesFilter<"Audit"> | string | null
   startedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Audit"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Audit"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Audit"> | Date | string
@@ -335,6 +391,10 @@ export type AuditCreateInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: string | null
+  attempts?: number
+  priority?: number
+  availableAt?: Date | string
+  idempotencyKey?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -353,6 +413,10 @@ export type AuditUncheckedCreateInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: string | null
+  attempts?: number
+  priority?: number
+  availableAt?: Date | string
+  idempotencyKey?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -369,6 +433,10 @@ export type AuditUpdateInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -387,6 +455,10 @@ export type AuditUncheckedUpdateInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -404,6 +476,10 @@ export type AuditCreateManyInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: string | null
+  attempts?: number
+  priority?: number
+  availableAt?: Date | string
+  idempotencyKey?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -416,6 +492,10 @@ export type AuditUpdateManyMutationInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -429,6 +509,10 @@ export type AuditUncheckedUpdateManyInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -452,6 +536,10 @@ export type AuditCountOrderByAggregateInput = {
   scoreBreakdown?: Prisma.SortOrder
   performanceAnalysis?: Prisma.SortOrder
   error?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  availableAt?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -459,6 +547,8 @@ export type AuditCountOrderByAggregateInput = {
 
 export type AuditAvgOrderByAggregateInput = {
   overallScore?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
 }
 
 export type AuditMaxOrderByAggregateInput = {
@@ -467,6 +557,10 @@ export type AuditMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   overallScore?: Prisma.SortOrder
   error?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  availableAt?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -478,6 +572,10 @@ export type AuditMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   overallScore?: Prisma.SortOrder
   error?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  availableAt?: Prisma.SortOrder
+  idempotencyKey?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -485,6 +583,8 @@ export type AuditMinOrderByAggregateInput = {
 
 export type AuditSumOrderByAggregateInput = {
   overallScore?: Prisma.SortOrder
+  attempts?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
 }
 
 export type AuditScalarRelationFilter = {
@@ -601,6 +701,10 @@ export type AuditCreateWithoutProjectInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: string | null
+  attempts?: number
+  priority?: number
+  availableAt?: Date | string
+  idempotencyKey?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -617,6 +721,10 @@ export type AuditUncheckedCreateWithoutProjectInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: string | null
+  attempts?: number
+  priority?: number
+  availableAt?: Date | string
+  idempotencyKey?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -663,6 +771,10 @@ export type AuditScalarWhereInput = {
   scoreBreakdown?: Prisma.JsonNullableFilter<"Audit">
   performanceAnalysis?: Prisma.JsonNullableFilter<"Audit">
   error?: Prisma.StringNullableFilter<"Audit"> | string | null
+  attempts?: Prisma.IntFilter<"Audit"> | number
+  priority?: Prisma.IntFilter<"Audit"> | number
+  availableAt?: Prisma.DateTimeFilter<"Audit"> | Date | string
+  idempotencyKey?: Prisma.StringNullableFilter<"Audit"> | string | null
   startedAt?: Prisma.DateTimeNullableFilter<"Audit"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"Audit"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Audit"> | Date | string
@@ -675,6 +787,10 @@ export type AuditCreateWithoutPagesInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: string | null
+  attempts?: number
+  priority?: number
+  availableAt?: Date | string
+  idempotencyKey?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -692,6 +808,10 @@ export type AuditUncheckedCreateWithoutPagesInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: string | null
+  attempts?: number
+  priority?: number
+  availableAt?: Date | string
+  idempotencyKey?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -723,6 +843,10 @@ export type AuditUpdateWithoutPagesInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -740,6 +864,10 @@ export type AuditUncheckedUpdateWithoutPagesInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -755,6 +883,10 @@ export type AuditCreateWithoutIssuesInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: string | null
+  attempts?: number
+  priority?: number
+  availableAt?: Date | string
+  idempotencyKey?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -772,6 +904,10 @@ export type AuditUncheckedCreateWithoutIssuesInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: string | null
+  attempts?: number
+  priority?: number
+  availableAt?: Date | string
+  idempotencyKey?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -803,6 +939,10 @@ export type AuditUpdateWithoutIssuesInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -820,6 +960,10 @@ export type AuditUncheckedUpdateWithoutIssuesInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -835,6 +979,10 @@ export type AuditCreateWithoutRecommendationsInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: string | null
+  attempts?: number
+  priority?: number
+  availableAt?: Date | string
+  idempotencyKey?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -852,6 +1000,10 @@ export type AuditUncheckedCreateWithoutRecommendationsInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: string | null
+  attempts?: number
+  priority?: number
+  availableAt?: Date | string
+  idempotencyKey?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -883,6 +1035,10 @@ export type AuditUpdateWithoutRecommendationsInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -900,6 +1056,10 @@ export type AuditUncheckedUpdateWithoutRecommendationsInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -915,6 +1075,10 @@ export type AuditCreateWithoutReportsInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: string | null
+  attempts?: number
+  priority?: number
+  availableAt?: Date | string
+  idempotencyKey?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -932,6 +1096,10 @@ export type AuditUncheckedCreateWithoutReportsInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: string | null
+  attempts?: number
+  priority?: number
+  availableAt?: Date | string
+  idempotencyKey?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -963,6 +1131,10 @@ export type AuditUpdateWithoutReportsInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -980,6 +1152,10 @@ export type AuditUncheckedUpdateWithoutReportsInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -995,6 +1171,10 @@ export type AuditCreateManyProjectInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: string | null
+  attempts?: number
+  priority?: number
+  availableAt?: Date | string
+  idempotencyKey?: string | null
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -1007,6 +1187,10 @@ export type AuditUpdateWithoutProjectInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1023,6 +1207,10 @@ export type AuditUncheckedUpdateWithoutProjectInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1039,6 +1227,10 @@ export type AuditUncheckedUpdateManyWithoutProjectInput = {
   scoreBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   performanceAnalysis?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attempts?: Prisma.IntFieldUpdateOperationsInput | number
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  availableAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  idempotencyKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1110,6 +1302,10 @@ export type AuditSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   scoreBreakdown?: boolean
   performanceAnalysis?: boolean
   error?: boolean
+  attempts?: boolean
+  priority?: boolean
+  availableAt?: boolean
+  idempotencyKey?: boolean
   startedAt?: boolean
   completedAt?: boolean
   createdAt?: boolean
@@ -1129,6 +1325,10 @@ export type AuditSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   scoreBreakdown?: boolean
   performanceAnalysis?: boolean
   error?: boolean
+  attempts?: boolean
+  priority?: boolean
+  availableAt?: boolean
+  idempotencyKey?: boolean
   startedAt?: boolean
   completedAt?: boolean
   createdAt?: boolean
@@ -1143,6 +1343,10 @@ export type AuditSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   scoreBreakdown?: boolean
   performanceAnalysis?: boolean
   error?: boolean
+  attempts?: boolean
+  priority?: boolean
+  availableAt?: boolean
+  idempotencyKey?: boolean
   startedAt?: boolean
   completedAt?: boolean
   createdAt?: boolean
@@ -1157,12 +1361,16 @@ export type AuditSelectScalar = {
   scoreBreakdown?: boolean
   performanceAnalysis?: boolean
   error?: boolean
+  attempts?: boolean
+  priority?: boolean
+  availableAt?: boolean
+  idempotencyKey?: boolean
   startedAt?: boolean
   completedAt?: boolean
   createdAt?: boolean
 }
 
-export type AuditOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "status" | "overallScore" | "scoreBreakdown" | "performanceAnalysis" | "error" | "startedAt" | "completedAt" | "createdAt", ExtArgs["result"]["audit"]>
+export type AuditOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "status" | "overallScore" | "scoreBreakdown" | "performanceAnalysis" | "error" | "attempts" | "priority" | "availableAt" | "idempotencyKey" | "startedAt" | "completedAt" | "createdAt", ExtArgs["result"]["audit"]>
 export type AuditInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   pages?: boolean | Prisma.Audit$pagesArgs<ExtArgs>
@@ -1195,6 +1403,10 @@ export type $AuditPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     scoreBreakdown: runtime.JsonValue | null
     performanceAnalysis: runtime.JsonValue | null
     error: string | null
+    attempts: number
+    priority: number
+    availableAt: Date
+    idempotencyKey: string | null
     startedAt: Date | null
     completedAt: Date | null
     createdAt: Date
@@ -1633,6 +1845,10 @@ export interface AuditFieldRefs {
   readonly scoreBreakdown: Prisma.FieldRef<"Audit", 'Json'>
   readonly performanceAnalysis: Prisma.FieldRef<"Audit", 'Json'>
   readonly error: Prisma.FieldRef<"Audit", 'String'>
+  readonly attempts: Prisma.FieldRef<"Audit", 'Int'>
+  readonly priority: Prisma.FieldRef<"Audit", 'Int'>
+  readonly availableAt: Prisma.FieldRef<"Audit", 'DateTime'>
+  readonly idempotencyKey: Prisma.FieldRef<"Audit", 'String'>
   readonly startedAt: Prisma.FieldRef<"Audit", 'DateTime'>
   readonly completedAt: Prisma.FieldRef<"Audit", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Audit", 'DateTime'>

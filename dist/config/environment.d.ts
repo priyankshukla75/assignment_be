@@ -11,6 +11,7 @@ declare const environmentSchema: z.ZodObject<{
     DATABASE_URL: z.ZodString;
     REDIS_URL: z.ZodDefault<z.ZodString>;
     AUTH_SECRET: z.ZodString;
+    BILLING_WEBHOOK_SECRET: z.ZodDefault<z.ZodString>;
     AI_PROVIDER: z.ZodDefault<z.ZodEnum<{
         openrouter: "openrouter";
         openai: "openai";

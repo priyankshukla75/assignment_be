@@ -1,23 +1,30 @@
 import {
-  ConflictException,
   BadRequestException,
+  ConflictException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Prisma } from '../generated/prisma/client.js';
 import { compare, hash } from 'bcryptjs';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { loadEnvironment } from '../config/environment.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { CredentialsDto } from './dto/credentials.dto.js';
+import { MockEmailService } from './mock-email.service.js';
 
-const SESSION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+const REFRESH_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+const ACCESS_LIFETIME_SECONDS = 15 * 60;
+const RESET_LIFETIME_MS = 60 * 60 * 1000;
 
 @Injectable()
 export class AuthService {
+  private readonly environment = loadEnvironment();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
+    private readonly email: MockEmailService,
   ) {}
 
   async register(credentials: CredentialsDto) {
@@ -32,7 +39,7 @@ export class AuthService {
     try {
       user = await this.prisma.user.create({
         data: { email, passwordHash: await hash(credentials.password, 12) },
-        select: { id: true, email: true, createdAt: true },
+        select: { id: true, email: true, createdAt: true, role: true, plan: true },
       });
     } catch (error) {
       if (
@@ -46,28 +53,164 @@ export class AuthService {
       throw error;
     }
     const session = await this.createSession(user.id);
-    return { user, token: session.token, expiresAt: session.expiresAt };
+    return {
+      user,
+      accessToken: session.accessToken,
+      refreshToken: session.refreshToken,
+      expiresAt: session.expiresAt,
+    };
   }
 
   async login(credentials: CredentialsDto) {
     this.validatePasswordLength(credentials.password);
     const email = credentials.email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user || !(await compare(credentials.password, user.passwordHash))) {
+    if (
+      !user ||
+      user.disabled ||
+      !(await compare(credentials.password, user.passwordHash))
+    ) {
       throw new UnauthorizedException('Email or password is incorrect');
     }
     const session = await this.createSession(user.id);
     return {
-      user: { id: user.id, email: user.email, createdAt: user.createdAt },
-      token: session.token,
+      user: {
+        id: user.id,
+        email: user.email,
+        createdAt: user.createdAt,
+        role: user.role,
+        plan: user.plan,
+      },
+      accessToken: session.accessToken,
+      refreshToken: session.refreshToken,
       expiresAt: session.expiresAt,
     };
   }
 
+  async rotateRefreshToken(token: string | undefined) {
+    if (!token) throw new UnauthorizedException('Sign in again to continue');
+    const tokenHash = this.hashToken(token);
+    const session = await this.prisma.session.findUnique({
+      where: { refreshTokenHash: tokenHash },
+      include: { user: { select: { id: true, disabled: true } } },
+    });
+    const now = new Date();
+    if (
+      !session ||
+      session.expiresAt <= now ||
+      session.user.disabled
+    ) {
+      throw new UnauthorizedException('Your session has expired. Please sign in again.');
+    }
+
+    const refreshToken = randomBytes(32).toString('base64url');
+    const expiresAt = new Date(Date.now() + REFRESH_LIFETIME_MS);
+    const rotated = await this.prisma.session.updateMany({
+      where: {
+        id: session.id,
+        refreshTokenHash: tokenHash,
+        expiresAt: { gt: now },
+      },
+      data: {
+        refreshTokenHash: this.hashToken(refreshToken),
+        expiresAt,
+      },
+    });
+    if (rotated.count !== 1) {
+      throw new UnauthorizedException('Your session was already refreshed. Sign in again.');
+    }
+    return {
+      accessToken: await this.jwt.signAsync(
+        { sub: session.userId, sid: session.id },
+        { expiresIn: ACCESS_LIFETIME_SECONDS },
+      ),
+      refreshToken,
+      expiresAt,
+    };
+  }
+
+  async requestPasswordReset(email: string): Promise<{ message: string }> {
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({
+      where: { email: normalizedEmail },
+      select: { id: true, email: true },
+    });
+    if (user) {
+      const token = randomBytes(32).toString('base64url');
+      const now = new Date();
+      await this.prisma.$transaction([
+        this.prisma.passwordResetToken.updateMany({
+          where: { userId: user.id, usedAt: null },
+          data: { usedAt: now },
+        }),
+        this.prisma.passwordResetToken.create({
+          data: {
+            userId: user.id,
+            tokenHash: this.hashToken(token),
+            expiresAt: new Date(now.getTime() + RESET_LIFETIME_MS),
+          },
+        }),
+      ]);
+      const resetUrl = new URL('/reset-password', this.environment.FRONTEND_URL);
+      resetUrl.searchParams.set('token', token);
+      await this.email.sendPasswordReset(user.email, resetUrl.toString());
+    }
+    return {
+      message: 'If that email is registered, a password reset link has been sent.',
+    };
+  }
+
+  async resetPassword(token: string, password: string): Promise<{ success: true }> {
+    this.validatePasswordLength(password);
+    const tokenHash = this.hashToken(token);
+    const reset = await this.prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+      select: { id: true, userId: true, expiresAt: true, usedAt: true },
+    });
+    const now = new Date();
+    if (!reset || reset.usedAt || reset.expiresAt <= now) {
+      throw new BadRequestException('This password reset link is invalid or expired.');
+    }
+
+    const passwordHash = await hash(password, 12);
+    await this.prisma.$transaction(async (transaction) => {
+      const consumed = await transaction.passwordResetToken.updateMany({
+        where: {
+          id: reset.id,
+          tokenHash,
+          usedAt: null,
+          expiresAt: { gt: now },
+        },
+        data: { usedAt: now },
+      });
+      if (consumed.count !== 1) {
+        throw new BadRequestException('This password reset link is invalid or expired.');
+      }
+      await transaction.user.update({
+        where: { id: reset.userId },
+        data: { passwordHash },
+      });
+      await transaction.session.deleteMany({ where: { userId: reset.userId } });
+      await transaction.passwordResetToken.updateMany({
+        where: { userId: reset.userId, usedAt: null },
+        data: { usedAt: now },
+      });
+    });
+    return { success: true };
+  }
+
   async getUser(userId: string) {
     const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { id: true, email: true, createdAt: true },
+      where: { id: userId, disabled: false },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        plan: true,
+        subscriptionStatus: true,
+        subscriptionEndsAt: true,
+        createdAt: true,
+      },
     });
     if (!user) throw new UnauthorizedException();
     return user;
@@ -79,7 +222,12 @@ export class AuthService {
 
   async isSessionActive(sessionId: string, userId: string): Promise<boolean> {
     const session = await this.prisma.session.findFirst({
-      where: { id: sessionId, userId, expiresAt: { gt: new Date() } },
+      where: {
+        id: sessionId,
+        userId,
+        expiresAt: { gt: new Date() },
+        user: { is: { disabled: false } },
+      },
       select: { id: true },
     });
     return session !== null;
@@ -101,10 +249,25 @@ export class AuthService {
 
   private async createSession(userId: string) {
     const id = randomUUID();
-    const expiresAt = new Date(Date.now() + SESSION_LIFETIME_MS);
-    await this.prisma.session.create({ data: { id, userId, expiresAt } });
-    const token = await this.jwt.signAsync({ sub: userId, sid: id });
-    return { token, expiresAt };
+    const refreshToken = randomBytes(32).toString('base64url');
+    const expiresAt = new Date(Date.now() + REFRESH_LIFETIME_MS);
+    await this.prisma.session.create({
+      data: {
+        id,
+        userId,
+        refreshTokenHash: this.hashToken(refreshToken),
+        expiresAt,
+      },
+    });
+    const accessToken = await this.jwt.signAsync(
+      { sub: userId, sid: id },
+      { expiresIn: ACCESS_LIFETIME_SECONDS },
+    );
+    return { accessToken, refreshToken, expiresAt };
+  }
+
+  private hashToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
   }
 
   private validatePasswordLength(password: string): void {

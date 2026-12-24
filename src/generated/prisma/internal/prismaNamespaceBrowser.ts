@@ -52,6 +52,9 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  PasswordResetToken: 'PasswordResetToken',
+  BillingCheckout: 'BillingCheckout',
+  BillingEvent: 'BillingEvent',
   LighthouseAnalysis: 'LighthouseAnalysis',
   Session: 'Session',
   Project: 'Project',
@@ -82,11 +85,53 @@ export const UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
   passwordHash: 'passwordHash',
+  role: 'role',
+  disabled: 'disabled',
+  plan: 'plan',
+  subscriptionStatus: 'subscriptionStatus',
+  subscriptionEndsAt: 'subscriptionEndsAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const PasswordResetTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
+
+
+export const BillingCheckoutScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  plan: 'plan',
+  status: 'status',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  paidAt: 'paidAt'
+} as const
+
+export type BillingCheckoutScalarFieldEnum = (typeof BillingCheckoutScalarFieldEnum)[keyof typeof BillingCheckoutScalarFieldEnum]
+
+
+export const BillingEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  providerEventId: 'providerEventId',
+  eventType: 'eventType',
+  payload: 'payload',
+  createdAt: 'createdAt'
+} as const
+
+export type BillingEventScalarFieldEnum = (typeof BillingEventScalarFieldEnum)[keyof typeof BillingEventScalarFieldEnum]
 
 
 export const LighthouseAnalysisScalarFieldEnum = {
@@ -115,6 +160,7 @@ export type LighthouseAnalysisScalarFieldEnum = (typeof LighthouseAnalysisScalar
 export const SessionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  refreshTokenHash: 'refreshTokenHash',
   expiresAt: 'expiresAt',
   createdAt: 'createdAt'
 } as const
@@ -127,6 +173,9 @@ export const ProjectScalarFieldEnum = {
   userId: 'userId',
   name: 'name',
   domain: 'domain',
+  scheduleEnabled: 'scheduleEnabled',
+  auditIntervalMinutes: 'auditIntervalMinutes',
+  nextScheduledAt: 'nextScheduledAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -142,6 +191,10 @@ export const AuditScalarFieldEnum = {
   scoreBreakdown: 'scoreBreakdown',
   performanceAnalysis: 'performanceAnalysis',
   error: 'error',
+  attempts: 'attempts',
+  priority: 'priority',
+  availableAt: 'availableAt',
+  idempotencyKey: 'idempotencyKey',
   startedAt: 'startedAt',
   completedAt: 'completedAt',
   createdAt: 'createdAt'
@@ -159,6 +212,11 @@ export const CrawledPageScalarFieldEnum = {
   description: 'description',
   canonical: 'canonical',
   h1Count: 'h1Count',
+  h2Count: 'h2Count',
+  internalLinkCount: 'internalLinkCount',
+  responseTimeMs: 'responseTimeMs',
+  htmlBytes: 'htmlBytes',
+  hasStructuredData: 'hasStructuredData',
   createdAt: 'createdAt'
 } as const
 
@@ -218,6 +276,13 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const NullableJsonNullValueInput = {
   DbNull: DbNull,
   JsonNull: JsonNull
@@ -234,6 +299,14 @@ export const QueryMode = {
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
 export const JsonNullValueFilter = {
   DbNull: DbNull,
   JsonNull: JsonNull,
@@ -241,12 +314,4 @@ export const JsonNullValueFilter = {
 } as const
 
 export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

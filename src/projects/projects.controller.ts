@@ -14,6 +14,7 @@ import { SessionGuard } from '../auth/session.guard.js';
 import type { AuthenticatedRequest } from '../auth/session.guard.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { UpdateProjectDto } from './dto/update-project.dto.js';
+import { UpdateProjectScheduleDto } from './dto/update-project-schedule.dto.js';
 import { ProjectsService } from './projects.service.js';
 
 @ApiTags('projects')
@@ -46,6 +47,16 @@ export class ProjectsController {
     @Body() input: UpdateProjectDto,
   ) {
     return this.projects.update(request.userId, projectId, input);
+  }
+
+  @Patch(':id/schedule')
+  @ApiOperation({ summary: 'Set a plan-limited audit schedule' })
+  updateSchedule(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') projectId: string,
+    @Body() input: UpdateProjectScheduleDto,
+  ) {
+    return this.projects.updateSchedule(request.userId, projectId, input);
   }
 
   @Delete(':id')

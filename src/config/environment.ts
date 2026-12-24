@@ -12,6 +12,7 @@ const environmentSchema = z.object({
   AUTH_SECRET: z
     .string()
     .min(32, 'AUTH_SECRET must contain at least 32 characters'),
+  BILLING_WEBHOOK_SECRET: z.string().default(''),
   AI_PROVIDER: z
     .enum(['openrouter', 'openai', 'gemini', 'anthropic'])
     .default('openrouter'),

@@ -11,12 +11,19 @@ import { HealthController } from './health.controller.js';
 import { ProjectsController } from './projects/projects.controller.js';
 import { ProjectsService } from './projects/projects.service.js';
 import { LighthouseModule } from './lighthouse/lighthouse.module.js';
+import { BillingModule } from './billing/billing.module.js';
+import { AdminModule } from './admin/admin.module.js';
+import { AuditProcessorService } from './audits/audit-processor.service.js';
+import { AuditQueueService } from './audits/audit-queue.service.js';
+import { AuditSchedulerService } from './audits/audit-scheduler.service.js';
 
 @Module({
   imports: [
     PrismaModule,
     AuthModule,
+    BillingModule,
     LighthouseModule,
+    AdminModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }]),
   ],
   controllers: [
@@ -26,6 +33,9 @@ import { LighthouseModule } from './lighthouse/lighthouse.module.js';
   ],
   providers: [
     AuditsService,
+    AuditProcessorService,
+    AuditQueueService,
+    AuditSchedulerService,
     PerformanceAnalysisService,
     ProjectsService,
     SafeWebsiteFetcher,

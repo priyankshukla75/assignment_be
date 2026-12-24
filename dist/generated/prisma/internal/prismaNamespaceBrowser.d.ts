@@ -12,6 +12,9 @@ export declare const JsonNull: import("@prisma/client-runtime-utils").JsonNullCl
 export declare const AnyNull: import("@prisma/client-runtime-utils").AnyNullClass;
 export declare const ModelName: {
     readonly User: "User";
+    readonly PasswordResetToken: "PasswordResetToken";
+    readonly BillingCheckout: "BillingCheckout";
+    readonly BillingEvent: "BillingEvent";
     readonly LighthouseAnalysis: "LighthouseAnalysis";
     readonly Session: "Session";
     readonly Project: "Project";
@@ -33,10 +36,43 @@ export declare const UserScalarFieldEnum: {
     readonly id: "id";
     readonly email: "email";
     readonly passwordHash: "passwordHash";
+    readonly role: "role";
+    readonly disabled: "disabled";
+    readonly plan: "plan";
+    readonly subscriptionStatus: "subscriptionStatus";
+    readonly subscriptionEndsAt: "subscriptionEndsAt";
     readonly createdAt: "createdAt";
     readonly updatedAt: "updatedAt";
 };
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum];
+export declare const PasswordResetTokenScalarFieldEnum: {
+    readonly id: "id";
+    readonly userId: "userId";
+    readonly tokenHash: "tokenHash";
+    readonly expiresAt: "expiresAt";
+    readonly usedAt: "usedAt";
+    readonly createdAt: "createdAt";
+};
+export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum];
+export declare const BillingCheckoutScalarFieldEnum: {
+    readonly id: "id";
+    readonly userId: "userId";
+    readonly plan: "plan";
+    readonly status: "status";
+    readonly expiresAt: "expiresAt";
+    readonly createdAt: "createdAt";
+    readonly paidAt: "paidAt";
+};
+export type BillingCheckoutScalarFieldEnum = (typeof BillingCheckoutScalarFieldEnum)[keyof typeof BillingCheckoutScalarFieldEnum];
+export declare const BillingEventScalarFieldEnum: {
+    readonly id: "id";
+    readonly userId: "userId";
+    readonly providerEventId: "providerEventId";
+    readonly eventType: "eventType";
+    readonly payload: "payload";
+    readonly createdAt: "createdAt";
+};
+export type BillingEventScalarFieldEnum = (typeof BillingEventScalarFieldEnum)[keyof typeof BillingEventScalarFieldEnum];
 export declare const LighthouseAnalysisScalarFieldEnum: {
     readonly id: "id";
     readonly userId: "userId";
@@ -60,6 +96,7 @@ export type LighthouseAnalysisScalarFieldEnum = (typeof LighthouseAnalysisScalar
 export declare const SessionScalarFieldEnum: {
     readonly id: "id";
     readonly userId: "userId";
+    readonly refreshTokenHash: "refreshTokenHash";
     readonly expiresAt: "expiresAt";
     readonly createdAt: "createdAt";
 };
@@ -69,6 +106,9 @@ export declare const ProjectScalarFieldEnum: {
     readonly userId: "userId";
     readonly name: "name";
     readonly domain: "domain";
+    readonly scheduleEnabled: "scheduleEnabled";
+    readonly auditIntervalMinutes: "auditIntervalMinutes";
+    readonly nextScheduledAt: "nextScheduledAt";
     readonly createdAt: "createdAt";
     readonly updatedAt: "updatedAt";
 };
@@ -81,6 +121,10 @@ export declare const AuditScalarFieldEnum: {
     readonly scoreBreakdown: "scoreBreakdown";
     readonly performanceAnalysis: "performanceAnalysis";
     readonly error: "error";
+    readonly attempts: "attempts";
+    readonly priority: "priority";
+    readonly availableAt: "availableAt";
+    readonly idempotencyKey: "idempotencyKey";
     readonly startedAt: "startedAt";
     readonly completedAt: "completedAt";
     readonly createdAt: "createdAt";
@@ -95,6 +139,11 @@ export declare const CrawledPageScalarFieldEnum: {
     readonly description: "description";
     readonly canonical: "canonical";
     readonly h1Count: "h1Count";
+    readonly h2Count: "h2Count";
+    readonly internalLinkCount: "internalLinkCount";
+    readonly responseTimeMs: "responseTimeMs";
+    readonly htmlBytes: "htmlBytes";
+    readonly hasStructuredData: "hasStructuredData";
     readonly createdAt: "createdAt";
 };
 export type CrawledPageScalarFieldEnum = (typeof CrawledPageScalarFieldEnum)[keyof typeof CrawledPageScalarFieldEnum];
@@ -139,6 +188,10 @@ export declare const SortOrder: {
     readonly desc: "desc";
 };
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder];
+export declare const JsonNullValueInput: {
+    readonly JsonNull: import("@prisma/client-runtime-utils").JsonNullClass;
+};
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput];
 export declare const NullableJsonNullValueInput: {
     readonly DbNull: import("@prisma/client-runtime-utils").DbNullClass;
     readonly JsonNull: import("@prisma/client-runtime-utils").JsonNullClass;
@@ -149,14 +202,14 @@ export declare const QueryMode: {
     readonly insensitive: "insensitive";
 };
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode];
+export declare const NullsOrder: {
+    readonly first: "first";
+    readonly last: "last";
+};
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder];
 export declare const JsonNullValueFilter: {
     readonly DbNull: import("@prisma/client-runtime-utils").DbNullClass;
     readonly JsonNull: import("@prisma/client-runtime-utils").JsonNullClass;
     readonly AnyNull: import("@prisma/client-runtime-utils").AnyNullClass;
 };
 export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter];
-export declare const NullsOrder: {
-    readonly first: "first";
-    readonly last: "last";
-};
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder];

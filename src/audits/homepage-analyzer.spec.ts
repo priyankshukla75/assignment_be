@@ -1,5 +1,7 @@
 import {
   analyzeHomepage,
+  analyzeSiteFiles,
+  extractPageAuditMetadata,
   extractHomepageMetadata,
 } from './homepage-analyzer.js';
 import type { WebsiteResponse } from './safe-website-fetcher.js';
@@ -47,7 +49,7 @@ describe('homepage analysis', () => {
 
   it('does not report missing metadata when the page contains it', () => {
     const html =
-      '<head><title>Acme</title><meta name="description" content="A summary"><link rel="canonical" href="https://example.com"></head><body><h1>Acme</h1><img src="/logo.png" alt="Acme"></body>';
+      '<head><title>Acme</title><meta name="description" content="A summary"><link rel="canonical" href="https://example.com"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization"}</script></head><body><h1>Acme</h1><h2>About</h2><a href="/about">About</a><img src="/logo.png" alt="Acme"></body>';
     const result = analyzeHomepage(response(html, 'https://example.com'));
 
     expect(result).toEqual([]);
@@ -57,6 +59,25 @@ describe('homepage analysis', () => {
       canonical: 'https://example.com',
       h1Count: 1,
     });
+  });
+
+  it('finds same-host crawl targets and records the page measurements', () => {
+    const metadata = extractPageAuditMetadata(
+      '<h1>Home</h1><a href="/about?ref=home#team">About</a><a href="https://other.example/">External</a>',
+      'https://example.com/',
+    );
+
+    expect(metadata.internalLinks).toEqual(['https://example.com/about']);
+    expect(metadata.h1Count).toBe(1);
+    expect(metadata.internalLinks).not.toContain('https://other.example/');
+  });
+
+  it('reports unreachable robots and sitemap files', () => {
+    const result = analyzeSiteFiles('https://example.com/', 404, null);
+    expect(result.map((finding) => finding.code)).toEqual([
+      'ROBOTS_TXT_UNAVAILABLE',
+      'SITEMAP_UNAVAILABLE',
+    ]);
   });
 
   it('reports both response status and unexpected content type', () => {

@@ -1,21 +1,20 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { AuditStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../database/prisma.service.js';
-import {
-  analyzeHomepage,
-  extractHomepageMetadata,
-} from './homepage-analyzer.js';
-import { PerformanceAnalysisService } from './performance-analysis.service.js';
-import { SafeWebsiteFetcher } from './safe-website-fetcher.js';
+import { PlanService } from '../billing/plan.service.js';
+import { AuditQueueService } from './audit-queue.service.js';
 
 @Injectable()
 export class AuditsService {
-  private readonly logger = new Logger(AuditsService.name);
-
   constructor(
     private readonly prisma: PrismaService,
-    private readonly fetcher: SafeWebsiteFetcher,
-    private readonly performanceAnalysis: PerformanceAnalysisService,
+    private readonly queue: AuditQueueService,
+    private readonly plans: PlanService,
   ) {}
 
   async start(userId: string, projectId: string) {
@@ -24,17 +23,41 @@ export class AuditsService {
     });
     if (!project) throw new NotFoundException('Project not found');
 
+    const activeAudit = await this.prisma.audit.findFirst({
+      where: {
+        projectId,
+        status: { in: [AuditStatus.QUEUED, AuditStatus.RUNNING] },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (activeAudit) {
+      throw new ConflictException('An audit is already queued or running for this website.');
+    }
+
+    const plan = await this.plans.getSnapshot(userId);
     const audit = await this.prisma.audit.create({
-      data: { projectId, status: AuditStatus.RUNNING, startedAt: new Date() },
+      data: {
+        projectId,
+        status: AuditStatus.QUEUED,
+        priority: plan.limits.priority,
+      },
     });
-    setImmediate(() => {
-      void this.run(audit.id, project.domain).catch((error: unknown) => {
-        this.logger.error(
-          `Audit ${audit.id} failure could not be persisted`,
-          error instanceof Error ? error.stack : undefined,
-        );
+    try {
+      await this.queue.enqueue(audit.id, plan.limits.priority);
+    } catch (error) {
+      await this.prisma.audit.update({
+        where: { id: audit.id },
+        data: {
+          status: AuditStatus.FAILED,
+          completedAt: new Date(),
+          error: 'The background audit queue is unavailable. Check Redis configuration.',
+        },
       });
-    });
+      if (error instanceof ServiceUnavailableException) throw error;
+      throw new ServiceUnavailableException(
+        'The background audit queue is unavailable. Check Redis configuration.',
+      );
+    }
     return audit;
   }
 
@@ -86,59 +109,4 @@ export class AuditsService {
     });
   }
 
-  private async run(auditId: string, projectUrl: string): Promise<void> {
-    try {
-      const response = await this.fetcher.fetchHomepage(projectUrl);
-      const metadata = extractHomepageMetadata(response.body);
-      const page = await this.prisma.crawledPage.create({
-        data: {
-          auditId,
-          url: response.finalUrl,
-          statusCode: response.statusCode,
-          title: metadata.title,
-          description: metadata.description,
-          canonical: metadata.canonical,
-          h1Count: metadata.h1Count,
-        },
-      });
-      const findings = analyzeHomepage(response);
-      if (findings.length > 0) {
-        await this.prisma.auditIssue.createMany({
-          data: findings.map((finding) => ({
-            auditId,
-            pageId: page.id,
-            ...finding,
-            affectedUrl: response.finalUrl,
-            source: 'rule-based',
-          })),
-        });
-      }
-      const performanceAnalysis = await this.performanceAnalysis.analyze(
-        response,
-        findings,
-      );
-      await this.prisma.audit.update({
-        where: { id: auditId },
-        data: {
-          status: AuditStatus.COMPLETED,
-          completedAt: new Date(),
-          performanceAnalysis,
-        },
-      });
-    } catch (error) {
-      this.logger.error(
-        `Audit ${auditId} could not be completed`,
-        error instanceof Error ? error.stack : undefined,
-      );
-      await this.prisma.audit.update({
-        where: { id: auditId },
-        data: {
-          status: AuditStatus.FAILED,
-          completedAt: new Date(),
-          error:
-            'The website could not be analyzed. Verify its public HTTP or HTTPS address.',
-        },
-      });
-    }
-  }
 }

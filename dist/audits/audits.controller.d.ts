@@ -14,6 +14,10 @@ export declare class AuditsController {
         overallScore: number | null;
         scoreBreakdown: import("@prisma/client/runtime/client").JsonValue | null;
         performanceAnalysis: import("@prisma/client/runtime/client").JsonValue | null;
+        attempts: number;
+        priority: number;
+        availableAt: Date;
+        idempotencyKey: string | null;
         startedAt: Date | null;
     }>;
     listForProject(request: AuthenticatedRequest, projectId: string): Promise<({
@@ -31,6 +35,10 @@ export declare class AuditsController {
         overallScore: number | null;
         scoreBreakdown: import("@prisma/client/runtime/client").JsonValue | null;
         performanceAnalysis: import("@prisma/client/runtime/client").JsonValue | null;
+        attempts: number;
+        priority: number;
+        availableAt: Date;
+        idempotencyKey: string | null;
         startedAt: Date | null;
     })[]>;
     get(request: AuthenticatedRequest, auditId: string): Promise<{
@@ -49,6 +57,11 @@ export declare class AuditsController {
             description: string | null;
             canonical: string | null;
             h1Count: number;
+            h2Count: number;
+            internalLinkCount: number;
+            responseTimeMs: number | null;
+            htmlBytes: number | null;
+            hasStructuredData: boolean;
         }[];
         issues: {
             id: string;
@@ -78,6 +91,10 @@ export declare class AuditsController {
         overallScore: number | null;
         scoreBreakdown: import("@prisma/client/runtime/client").JsonValue | null;
         performanceAnalysis: import("@prisma/client/runtime/client").JsonValue | null;
+        attempts: number;
+        priority: number;
+        availableAt: Date;
+        idempotencyKey: string | null;
         startedAt: Date | null;
     }>;
     updateIssueStatus(request: AuthenticatedRequest, auditId: string, issueId: string, input: UpdateIssueStatusDto): Promise<{
