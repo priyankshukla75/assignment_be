@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module.js';
 import { PrismaModule } from '../database/prisma.module.js';
 import { BILLING_PROVIDER } from './billing-provider.js';
 import { BillingController } from './billing.controller.js';
@@ -7,7 +8,7 @@ import { MockBillingProvider } from './mock-billing.provider.js';
 import { PlanService } from './plan.service.js';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [AuthModule, PrismaModule],
   controllers: [BillingController],
   providers: [
     BillingService,
