@@ -1,0 +1,13 @@
+import * as Prisma from './internal/prismaNamespaceBrowser.js';
+export { Prisma };
+export * as $Enums from './enums.js';
+export * from './enums.js';
+export type User = Prisma.UserModel;
+export type LighthouseAnalysis = Prisma.LighthouseAnalysisModel;
+export type Session = Prisma.SessionModel;
+export type Project = Prisma.ProjectModel;
+export type Audit = Prisma.AuditModel;
+export type CrawledPage = Prisma.CrawledPageModel;
+export type AuditIssue = Prisma.AuditIssueModel;
+export type Recommendation = Prisma.RecommendationModel;
+export type Report = Prisma.ReportModel;
